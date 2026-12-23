@@ -752,7 +752,7 @@ witness freshness and delayed observations", "Sync flywheel removed") and
 `research/data/flywheel_desync_2026-10-18.json`; the code is in git history
 before the removal.
 
-## NiceMCU ESP32-C5 Mini board support (hardware experiment, no board result)
+## NiceMCU ESP32-C5 Mini board support (hardware experiment; first picture 2026-12-23)
 
 A bench-only path for the NiceMCU ESP32-C5 Mini (ESP32-C5HF4, 4 MB flash, no
 PSRAM) exists as hardware experiment `nicemcu_c5mini`
@@ -769,3 +769,14 @@ IO14 label, a USB line) and the on-board IO6/IO10/IO24..IO27 loads are
 pre-power verification items on the physical board, not repo facts. No board
 result yet: sensitivity, grain and range remain XIAO-derived until a
 FIELD_TEST.md comparison against the XIAO exists.
+
+Bench update 2026-12-23: the first picture. The nicemcu_c5mini image boots on
+the Mini (4 MB flash, QIO, no PSRAM), menu, splash and DAC raster display, and
+a live 5.8 GHz camera feed (Zeus Nano VTX driven by Betaflight Tramp, Boscam
+A1 = 5865 MHz, 25 mW; IPEX connector with a 5.8 GHz RHCP antenna) displayed on
+a bench AV display. Pre-power checks: TXD/RXD nets touch only the header and
+chip TX0/RX0 (schematic); IO6/IO10 read OL to GND and 3V3 (meter); IO25/IO26/
+IO27 open (schematic); QIO boot without a DIO fallback. The displayed feed
+indicates the six-bit path, TX0/RX0 pads included, is electrically alive;
+per-bit values remain unaudited. Not done: per-bit DAC
+meter steps, manual calibration, range measurement and an XIAO A/B comparison.

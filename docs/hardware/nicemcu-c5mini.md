@@ -77,6 +77,24 @@ button to GND, 100 nF to GND).
    an NC resistor; which path is fitted decides onboard vs external antenna.
    Move nothing before the first power-on.
 
+## Bench log
+
+### 2026-12-23 - first picture
+
+- The `nicemcu_c5mini` image boots on the board: 4 MB flash QIO, no PSRAM,
+  USB console OK; receiver reaches `stage=ready` on A1/5865 MHz.
+- Menu, boot splash and DAC raster display on a bench AV display.
+- Live picture: Zeus Nano VTX + Caddx camera on an F722 FC, driven by
+  Betaflight over Tramp, Boscam A1 = 5865 MHz at 25 mW; receiver parked on
+  A1. Antenna: IPEX connector with a 5.8 GHz RHCP.
+- Pre-power checks closed: TXD/RXD nets touch only the header and chip
+  TX0/RX0 (schematic); IO6/IO10 read OL to GND and 3V3 (meter); IO25/IO26/
+  IO27 open (schematic); QIO boot with no DIO fallback.
+- Ladder wired per the pin-map table. Per-bit DAC TEST meter steps not yet
+  taken: a displayed picture is strong evidence, the audit is not closed.
+- No manual calibration run yet (boot baseline + live servo); no range
+  measurement; no XIAO A/B comparison.
+
 ## Build and flash
 
 CI lists every `hardware_experiments/<id>/hwx.h` automatically; the
