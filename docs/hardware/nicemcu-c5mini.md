@@ -47,21 +47,35 @@ position. The video node goes to the AV tip and the 200 ohm load to AV ground.
 
 ## Pre-power verification checklist (physical board)
 
-1. **Pad identities.** The board's pinout image labels the TX pad IO14, but
-   IO14 is believed to be a USB data line and the TX/RX pads to be GPIO11/12
-   (UART0). Confirm with the vendor schematic or continuity before soldering
-   the 2k/1k resistors; the DAC map above assumes TXD=11, RXD=12.
-2. **IO6 and IO10 drive nothing** on the board (no LED, pull or cap): they
-   carry DAC bits 0/1 into the resistor ladder.
-3. **IO24..IO27 uncommitted**: they are IQ loopback pads; a load on them
-   changes the received signal. (IO23 LED and IO28 strap are outside the set.)
-4. **Flash type**: 4 MB, QIO assumed as on the XIAO. If the board does not
-   boot, rebuild with `CONFIG_ESPTOOLPY_FLASHMODE_DIO`.
-5. **Antenna**: with the 0 ohm link fitted the on-board antenna is used;
-   moving it to the IPEX position (or fitting the IPEX path) is needed for an
-   external antenna. Check your actual board first.
-6. Wire the ladder per the table, node to AV tip, 200 ohm to AV ground, keep
-   leads short; power over USB-C or Vin 5 V.
+Landmarks below come from `ESP32-C5-Mini-schematics.webp` (repo root): left
+header pins 1..9 = 5V, GND, 3V3, EN, IO4, IO3, IO2, IO1, IO0; right header
+pins 1..9 = IO5, IO6, IO7, IO8, IO9, IO10, RXD, TXD, IO15. Chip left column
+pins 9..19 = IO0..IO10, 20 = TX0 (net TXD), 21 = RX0 (net RXD), 22/23 =
+IO13/IO14 (USB D-/D+ through 22 ohm); right column 33..38 = IO23 (LED),
+IO24, IO25, IO26, IO27 (open jumper JP12 + NC resistor), IO28 (10K pull-up,
+button to GND, 100 nF to GND).
+
+1. **TX/RX pads.** The nets TXD and RXD must touch exactly two places each:
+   right header pins 8/7 and chip pins 20/21 (TX0/RX0) - no resistor, LED or
+   USB line on them. The pinout image's IO14/IO12 tags disagree; the
+   schematic wins. Whether the chip drives TX0/RX0 as GPIO11/12 (the DAC
+   map's assumption) or as dedicated UART pins is answered by the bench DAC
+   TEST, not by wiring: a mismatch permutes `HWX_DAC_GPIOS` (no rework), and
+   if PARLIO cannot drive those pads at all the bits move to IO7/IO15
+   (one rework, firmware rebuild).
+2. **IO6 and IO10 drive nothing** on the board (schematic nets are straight
+   header-to-chip wires; no component near the pads; meter: OL to GND and
+   to 3V3, no charging blip).
+3. **IO25/IO26 empty and IO27 open** (JP12 unpopulated, NC unfitted): they
+   are IQ loopback pads; IO24 carries a net but is outside every C5VRX set.
+4. **Flash type**: photograph the flash marking (external 8-pin chip, or the
+   shield text if in-package). QIO is assumed; a board that does not boot is
+   rebuilt with `CONFIG_ESPTOOLPY_FLASHMODE_DIO`.
+5. **Antenna**: photograph the IPEX connector, the 0 ohm link and the
+   board-edge antenna trace. Schematic: diplexer U7 (LFD182G45DCHD48) RF out
+   (net 2.4G_5G_ANT) reaches the SIG/GND connector through a 0 ohm link and
+   an NC resistor; which path is fitted decides onboard vs external antenna.
+   Move nothing before the first power-on.
 
 ## Build and flash
 
