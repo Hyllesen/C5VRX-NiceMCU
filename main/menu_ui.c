@@ -395,7 +395,8 @@ static void card_dac(const menu_view_t *v)
         const int x = CARD_X + (int)k * pitch;
         rect(x, 24, half, 9, dac_check_bar_base(k));
         rect(x + half, 24, half, 9, dac_check_bar_top(k));
-        text_box(k == 2 && v->clock_d10 ? "3" : dac_check_pins[k] + 1, x, 36, 2 * half, ALIGN_CENTER, FONT_TEXT, MENU_INK_GREY);   /* "4" of D4 */
+        const char *lab = dac_check_screen_label(k, v->clock_d10);
+        text_box(lab, x, 36, strlen(lab) > 1 ? pitch : 2 * half, ALIGN_CENTER, FONT_TEXT, MENU_INK_GREY);   /* "4" of D4 */
     }
 }
 

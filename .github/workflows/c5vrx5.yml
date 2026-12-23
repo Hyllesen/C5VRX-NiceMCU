@@ -81,13 +81,21 @@ jobs:
           . "$IDF_PATH/export.sh"
           if [[ -n "$PR_NUMBER" ]]; then version="5.0.0-pr.${PR_NUMBER}-hwx.${HWX}";
           else version="5.0.${GITHUB_RUN_NUMBER}-hwx.${HWX}"; fi
+          # An experiment may carry its own sdkconfig overlay (flash size,
+          # partition table, ...); its FLASHSIZE also sets the merged image.
+          exp_defaults="hardware_experiments/${HWX}/sdkconfig.defaults"
+          extra=(); flash_size=8MB
+          if [[ -f "$exp_defaults" ]]; then
+            extra=(-DSDKCONFIG_DEFAULTS="sdkconfig.defaults;${exp_defaults}")
+            flash_size="$(grep -oE 'CONFIG_ESPTOOLPY_FLASHSIZE_[0-9]+MB' "$exp_defaults" | head -1 | sed -E 's/.*FLASHSIZE_([0-9]+MB).*/\1/')"
+          fi
           idf.py -B build-hwx -DSDKCONFIG=build-hwx/sdkconfig -DC5VRX_HWX="$HWX" \
-            -DC5VRX5_VERSION="$version" -DC5VRX5_COMMIT="$BUILD_SHA" build
+            -DC5VRX5_VERSION="$version" -DC5VRX5_COMMIT="$BUILD_SHA" "${extra[@]}" build
           mkdir -p release
           cp build-hwx/c5vrx5.bin build-hwx/bootloader/bootloader.bin \
              build-hwx/partition_table/partition-table.bin build-hwx/flasher_args.json release/
           esptool.py --chip esp32c5 merge_bin -o release/c5vrx5_merged.bin \
-            --flash_mode dio --flash_size 8MB --flash_freq 80m \
+            --flash_mode dio --flash_size "${flash_size}" --flash_freq 80m \
             0x2000 release/bootloader.bin 0x8000 release/partition-table.bin 0x10000 release/c5vrx5.bin
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           printf '%s\n' "$BUILD_SHA" > release/COMMIT

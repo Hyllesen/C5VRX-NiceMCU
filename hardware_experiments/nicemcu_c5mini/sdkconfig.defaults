@@ -1,0 +1,5 @@
+# NiceMCU ESP32-C5 Mini: 4 MB flash, no PSRAM.
+# Overlaid on sdkconfig.defaults by the CI build-hwx job (and by local builds
+# that pass -DSDKCONFIG_DEFAULTS); see docs/hardware/nicemcu-c5mini.md.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="hardware_experiments/nicemcu_c5mini/partitions.csv"

@@ -105,6 +105,9 @@ GND ---------------+------> GND (goggle / monitor AV-in ground)
 
 - **Pin order matters**: 8.2k on D4, 240R on D9. A swapped pair gives a
   scrambled, banded picture.
+- Other ESP32-C5 boards exist as bench-only hardware experiments; see the
+  [NiceMCU ESP32-C5 Mini](docs/hardware/nicemcu-c5mini.md) (no board result
+  yet; the production firmware stays XIAO).
 - Connect the node to the video input (tip) of the goggles, DVR or monitor,
   with a common ground. Standard E24 1 % resistors are fine; keep the wires
   short. Power comes over USB-C or the 5 V pin.

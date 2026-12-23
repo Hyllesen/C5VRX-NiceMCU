@@ -15,6 +15,7 @@
  * and no bits, each held as a flat level for a multimeter (no sync). */
 #pragma once
 #include <stdint.h>
+#include <stdbool.h>
 
 #define DAC_CHECK_BITS       6
 #define DAC_CHECK_LOAD_OHMS  200u
@@ -22,6 +23,14 @@
 /* Bit 0 (D4) .. bit 5 (D9), the README / schematic network. */
 static const uint16_t dac_check_ohms[DAC_CHECK_BITS] = {8200u, 3900u, 2000u, 1000u, 470u, 240u};
 static const char *const dac_check_pins[DAC_CHECK_BITS] = {"D4", "D5", "D6", "D7", "D8", "D9"};
+/* A hardware experiment wires the six bits to its own board pads; the bench
+ * screen and console then show those labels instead of the XIAO D names. */
+#ifdef C5VRX_HWX
+#include "hwx.h"
+#endif
+#ifdef HWX_DAC_LABELS
+static const char *const hwx_dac_labels[DAC_CHECK_BITS] = {HWX_DAC_LABELS};
+#endif
 
 typedef enum {
     DAC_STEP_PATTERN = 0,
@@ -43,11 +52,39 @@ static inline uint8_t dac_check_code(dac_step_t s)
     return s == DAC_STEP_ALL ? (uint8_t)((1u << DAC_CHECK_BITS) - 1u) : 0u;
 }
 
-/* "D6", "ALL", "NONE" or "PATTERN". */
+/* "D6", "ALL", "NONE" or "PATTERN"; an experiment's own labels for its bits. */
 static inline const char *dac_check_step_name(dac_step_t s)
 {
-    if (s >= DAC_STEP_BIT0 && s < DAC_STEP_ALL) return dac_check_pins[s - DAC_STEP_BIT0];
+    if (s >= DAC_STEP_BIT0 && s < DAC_STEP_ALL) {
+#ifdef HWX_DAC_LABELS
+        return hwx_dac_labels[s - DAC_STEP_BIT0];
+#else
+        return dac_check_pins[s - DAC_STEP_BIT0];
+#endif
+    }
     return s == DAC_STEP_ALL ? "ALL" : s == DAC_STEP_NONE ? "NONE" : "PATTERN";
+}
+
+/* Bench screen label (one XIAO character) and console label (full pad name).
+ * clock_d10 moves bit 2 to D3 on the baseline map only; an experiment with
+ * HWX_NO_CLOCK_D10 never has it set. */
+static inline const char *dac_check_screen_label(unsigned k, bool clock_d10)
+{
+#ifdef HWX_DAC_LABELS
+    (void)clock_d10;
+    return hwx_dac_labels[k];
+#else
+    return (k == 2 && clock_d10) ? "3" : dac_check_pins[k] + 1;
+#endif
+}
+static inline const char *dac_check_console_label(unsigned k, bool clock_d10)
+{
+#ifdef HWX_DAC_LABELS
+    (void)clock_d10;
+    return hwx_dac_labels[k];
+#else
+    return (k == 2 && clock_d10) ? "D3" : dac_check_pins[k];
+#endif
 }
 
 /* Expected node voltage for a code, in mV, with no display connected. */

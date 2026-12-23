@@ -75,7 +75,12 @@ static const void *tracker_program(void) { return demod_program(s_demod); }
 /* Six-bit DAC only. Baseline wiring stays D4..D9. Clock Pin D10
  * relocates bit 2 (2k resistor) from D6/GPIO11 to D3/GPIO7 at boot.
  * D10/GPIO10 then carries PARLIO TX's clock, never an extra DAC bit. */
-static const int s_dac_gpio[8] = {23, 24, 11, 12, 8, 9, -1, -1};
+#ifdef HWX_DAC_GPIOS
+    /* Hardware experiment: the board has no pad for two baseline bits. */
+    static const int s_dac_gpio[8] = {HWX_DAC_GPIOS, -1, -1};
+#else
+    static const int s_dac_gpio[8] = {23, 24, 11, 12, 8, 9, -1, -1};
+#endif
 
 DMA_ATTR __attribute__((aligned(64))) uint8_t s_raw_ring[RAW_RING_BYTES];
 static parlio_rx_unit_handle_t s_rx;

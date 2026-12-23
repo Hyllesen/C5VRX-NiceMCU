@@ -73,12 +73,12 @@ void menu_dac_step(void)
     s_dac_step = dac_check_next(s_dac_step);
     const uint8_t code = dac_check_code(s_dac_step);
     if (s_dac_step == DAC_STEP_PATTERN) {
-        printf("DACTEST pattern: a smooth ramp, then six bars whose contrast doubles from D4 to D9\n");
+        printf("DACTEST pattern: a smooth ramp, then six bars whose contrast doubles from the LSB to the MSB\n");
     } else {
         if (s_dac_step == DAC_STEP_BIT0) {
             printf("DACTEST meter steps: unplug the display, measure CVBS to GND; expected mV at 3.30 V:");
             for (unsigned k = 0; k < DAC_CHECK_BITS; ++k)
-                printf(" %s=%d", (k == 2 && experimental_clock_d10()) ? "D3" : dac_check_pins[k], dac_check_expected_mv((uint8_t)(1u << k), DAC_CHECK_VDD_MV));
+                printf(" %s=%d", dac_check_console_label(k, experimental_clock_d10()), dac_check_expected_mv((uint8_t)(1u << k), DAC_CHECK_VDD_MV));
             printf(" ALL=%d NONE=0 (scale by your 3V3 pin / 3.30)\n", dac_check_expected_mv(63, DAC_CHECK_VDD_MV));
         }
         printf("DACTEST step=%s code=%u expect_mv=%d (record it for tools/dac_check.py)\n",

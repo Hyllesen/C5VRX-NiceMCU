@@ -45,6 +45,10 @@ void firmware_print(void)
 #else
            1u);
 #endif
+#ifdef HWX_DAC_GPIOS
+    static const int dac[6] = {HWX_DAC_GPIOS};
+    printf("HWX dac_gpio=%d,%d,%d,%d,%d,%d\n", dac[0], dac[1], dac[2], dac[3], dac[4], dac[5]);
+#endif
 #endif
 }
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """C5VRX by Twotoz/contributors: hardware experiment pin maps (hwx.h).
 
-Checks every hardware_experiments/<id>/hwx.h against the XIAO ESP32-C5 pads
-and the firmware hooks; not electrical timing or FPGA capture.
+Checks every hardware_experiments/<id>/hwx.h against its board's pads and the
+firmware hooks; not electrical timing or FPGA capture. The pad set checked is
+the XIAO ESP32-C5's; experiments on other boards state their own map.
 """
 from pathlib import Path
 import re
@@ -51,6 +52,36 @@ class HardwareExperiments(unittest.TestCase):
         self.assertEqual(balls, {'0': 'C11', '1': 'C10', '2': 'B11', '3': 'B10',
                                  '4': 'D11', '5': 'D10', '6': 'G11', '7': 'G10'})
 
+    def test_nicemcu_c5mini_board_map(self):
+        """NiceMCU ESP32-C5 Mini: no pads for the two LSB DAC bits (IO23 is its
+        LED, IO24 unconnected), IO10 is then DAC bit 1 so the clock option must
+        be refused, and the IQ loopback map stays the production one."""
+        path = ROOT / 'hardware_experiments/nicemcu_c5mini/hwx.h'
+        d = defines(path.read_text())
+        self.assertEqual(d['HWX_NAME'].strip('"'), 'NICEMCU_C5MINI')
+        self.assertEqual([int(v) for v in d['HWX_DAC_GPIOS'].split(',')], [6, 10, 11, 12, 8, 9])
+        self.assertIn('HWX_NO_CLOCK_D10', d)
+        self.assertNotIn('HWX_IQ_GPIO_NUMS', d)   # loopback map: no external wiring
+        labels = re.findall(r'"([^"]*)"', d['HWX_DAC_LABELS'])
+        self.assertEqual(labels, ['6', '10', '11', '12', '8', '9'])
+        # the board's header GPIOs (pinout diagram): IO0..IO10, IO12, IO14, IO15.
+        # GPIO11 is DAC bit 2 on the pad the vendor calls TXD: the pinout image
+        # mislabels that pad IO14, a USB line; the pad identity is a pre-power
+        # verification item in docs/hardware/nicemcu-c5mini.md, not a repo fact.
+        mini = set(range(0, 11)) | {11, 12, 14, 15}
+        dac = set(int(v) for v in d['HWX_DAC_GPIOS'].split(','))
+        self.assertLessEqual(dac, mini)
+        self.assertFalse(dac & {23, 24}, 'the bits this board cannot pad')
+        self.assertFalse(dac & {13, 14}, 'USB data lines')
+        # the experiment's 4 MB partition table must end at the flash end
+        end = 0
+        for row in (path.parent / 'partitions.csv').read_text().splitlines():
+            if row.startswith('#') or not row.strip():
+                continue
+            f = [c.strip() for c in row.split(',')]
+            end = max(end, int(f[3], 0) + int(f[4], 0))
+        self.assertEqual(end, 4 * 1024 * 1024)
+
     def test_production_never_includes_an_experiment(self):
         rf = (ROOT / 'main/rf.h').read_text()
         self.assertIn('#ifdef C5VRX_HWX\n#include "hwx.h"\n#endif', rf)
@@ -60,7 +91,7 @@ class HardwareExperiments(unittest.TestCase):
         for name in ('transport.c', 'rf.c', 'experimental.c', 'menu.c', 'receiver.c'):
             source = (ROOT / 'main' / name).read_text()
             for hook in re.findall(r'HWX_\w+', source):
-                self.assertIn(hook, {'HWX_NO_DAC', 'HWX_MENU_ON_IQ'}, name)
+                self.assertIn(hook, {'HWX_NO_DAC', 'HWX_MENU_ON_IQ', 'HWX_DAC_GPIOS', 'HWX_NO_CLOCK_D10'}, name)
 
 
 if __name__ == '__main__':

@@ -751,3 +751,21 @@ scheduling 2026-10-18) is no longer firmware. Its findings stay in
 witness freshness and delayed observations", "Sync flywheel removed") and
 `research/data/flywheel_desync_2026-10-18.json`; the code is in git history
 before the removal.
+
+## NiceMCU ESP32-C5 Mini board support (hardware experiment, no board result)
+
+A bench-only path for the NiceMCU ESP32-C5 Mini (ESP32-C5HF4, 4 MB flash, no
+PSRAM) exists as hardware experiment `nicemcu_c5mini`
+(`hardware_experiments/nicemcu_c5mini/`, docs/hardware/nicemcu-c5mini.md); the
+production firmware and the tested XIAO D4..D9 DAC wiring are unchanged. The
+board has no pad for the two LSB DAC bits (IO23 is its LED, IO24 unconnected),
+so bits 0/1 move to IO6/IO10 and the Clock Pin D10 option is refused (IO10 is
+DAC bit 1); the IQ loopback map stays the production one because it has no
+external wiring. 4 MB flash needs its own partition table (app 0x270000,
+flight log 0x280000), overlaid by the experiment's `sdkconfig.defaults`, which
+the CI build-hwx job now applies per experiment and takes the merged image's
+flash size from. The TX/RX pad identities (GPIO11/12 vs the pinout image's
+IO14 label, a USB line) and the on-board IO6/IO10/IO24..IO27 loads are
+pre-power verification items on the physical board, not repo facts. No board
+result yet: sensitivity, grain and range remain XIAO-derived until a
+FIELD_TEST.md comparison against the XIAO exists.
